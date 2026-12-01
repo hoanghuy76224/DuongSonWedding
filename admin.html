@@ -48,7 +48,7 @@ th{color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;let
 
 <section id="t-guest" class="hide">
 <div class="card"><h2>Tạo link mời theo tên</h2>
-<div class="row" style="margin-bottom:8px"><select id="gs" style="display:none"><option value="nhagai">Bản nhà gái</option></select></div>
+<div class="row" style="margin-bottom:8px"><select id="gs"><option value="nhagai">Bản nhà gái</option><option value="nhatrai">Bản nhà trai</option></select></div>
 <textarea id="gl" rows="4" placeholder="Mỗi dòng một tên, vd:&#10;Gia đình chú Hùng&#10;Anh Tuấn và gia đình"></textarea>
 <div class="row" style="margin-top:8px"><button class="btn" id="add">Tạo link</button><span style="color:var(--mute);font-size:13px;align-self:center">Không nhập tên thì thiệp hiện Quý gia đình</span></div></div>
 <div class="card"><h2>Danh sách link</h2><div class="row" style="margin-bottom:8px"><button class="btn ghost sm" id="cpall">Copy tất cả</button><button class="btn ghost sm" id="clr">Xóa danh sách</button></div><div id="gls"></div></div>
@@ -86,7 +86,7 @@ $('#csv').onclick=()=>{const c=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const
 /* Guest links */
 const KEY='ds_guests';let gs=[];try{gs=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(gs))}catch(e){}};
-const mk=(n,side)=>BASE+'?to='+encodeURIComponent(n.trim().replace(/\s+/g,'_'));
+const mk=(n,side)=>BASE+(side=='nhatrai'?'nhatrai/':'')+'?to='+encodeURIComponent(n.trim().replace(/\s+/g,'_'));
 function rg(){$('#gls').innerHTML=gs.length?'<table><tbody>'+gs.map((g,i)=>`<tr><td><b>${esc(g.n)}</b><div class="link">${esc(mk(g.n,g.s))}</div></td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-c="${i}">Copy</button> <button class="btn ghost sm" data-d="${i}">Xóa</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">Chưa có tên nào</div>'}
 $('#add').onclick=()=>{const s=$('#gs').value,ns=$('#gl').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!ns.length)return;ns.forEach(n=>gs.unshift({n,s}));$('#gl').value='';save();rg();if(ns.length==1)copy(mk(ns[0],s))};
 $('#gls').onclick=e=>{const c=e.target.dataset.c,d=e.target.dataset.d;if(c!=null)copy(mk(gs[c].n,gs[c].s));if(d!=null){gs.splice(d,1);save();rg()}};
